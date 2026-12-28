@@ -335,6 +335,7 @@ private fun DsuManagerScreen(
                 toast("DSU installed & ready!")
             } else {
                 progressFraction = 0f
+                progressPct = 0
                 progressLabel = "Install failed: $err"
                 toast("Install failed: $err")
             }

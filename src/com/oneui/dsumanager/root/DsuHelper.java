@@ -563,11 +563,6 @@ public final class DsuHelper {
             Method getFdDup = SharedMemory.class.getMethod("getFdDup");
             ParcelFileDescriptor pfd = (ParcelFileDescriptor) getFdDup.invoke(shm);
             try {
-                if (!callBool(svc, "setAshmem",
-                        new Class<?>[]{ParcelFileDescriptor.class, long.class}, pfd, (long) CHUNK_SIZE)) {
-                    throw new IllegalStateException("setAshmem failed");
-                }
-
                 byte[] buf = new byte[CHUNK_SIZE];
                 long globalDone = 0L;
 
@@ -599,6 +594,11 @@ public final class DsuHelper {
                     if (rc != 0) {
                         try { in.close(); } catch (Throwable ignored) {}
                         throw new IllegalStateException("createPartition(" + item.name + ") failed: code=" + rc);
+                    }
+                    if (!callBool(svc, "setAshmem",
+                            new Class<?>[]{ParcelFileDescriptor.class, long.class}, pfd, (long) CHUNK_SIZE)) {
+                        try { in.close(); } catch (Throwable ignored) {}
+                        throw new IllegalStateException("setAshmem failed on " + item.name);
                     }
 
                     long partDone = 0L;
