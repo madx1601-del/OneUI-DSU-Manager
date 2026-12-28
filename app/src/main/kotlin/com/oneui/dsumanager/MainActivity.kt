@@ -159,6 +159,7 @@ private fun DsuManagerScreen(
     var showUpdateDialog by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var showRebootDialog by remember { mutableStateOf(false) }
+    var showPartitionsDialog by remember { mutableStateOf(false) }
 
     fun toast(msg: String) = Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
 
@@ -424,11 +425,23 @@ private fun DsuManagerScreen(
                             onClick = { if (!busy) refresh(2) },
                             modifier = Modifier.weight(1f),
                         )
+                        val partList = status.partitions.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                        val partDisplay = when {
+                            partList.isEmpty() -> "—"
+                            partList.size == 1 -> "1 part"
+                            else -> "${partList.size} parts"
+                        }
                         StatusTile(
                             label = "Partitions",
-                            value = status.partitions.ifBlank { "—" },
+                            value = partDisplay,
                             showSpinner = busy && refreshingTile == 3,
-                            onClick = { if (!busy) refresh(3) },
+                            onClick = {
+                                if (partList.isNotEmpty()) {
+                                    showPartitionsDialog = true
+                                } else if (!busy) {
+                                    refresh(3)
+                                }
+                            },
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -682,6 +695,21 @@ private fun DsuManagerScreen(
             dismissText = "Cancel",
             destructive = true,
             onConfirm = { runDiscard() },
+        )
+    }
+
+    // Dialog: Active DSU Partitions
+    if (showPartitionsDialog) {
+        val partList = status.partitions.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val message = partList.joinToString("\n") { "• $it" }
+        OneuixDialog(
+            onDismissRequest = { showPartitionsDialog = false },
+            title = "Installed Partitions (${partList.size})",
+            message = message,
+            buttons = listOf(
+                OneuixDialogButton("Refresh") { refresh(3) },
+                OneuixDialogButton("Close") {},
+            ),
         )
     }
 

@@ -201,31 +201,14 @@ public final class DsuHelper {
 
         String partitions = "";
         if (installed) {
-            String lpNames = readSmallFile(new File(DSU_META_DIR, "lp_names")).trim();
-            if (!lpNames.isEmpty()) {
+            List<String> list = readActivePartitionsFromGsiTool();
+            if (!list.isEmpty()) {
                 StringBuilder sb = new StringBuilder();
-                for (String token : lpNames.split(",")) {
-                    String t = token.trim();
-                    if (t.isEmpty()) continue;
-                    if (t.endsWith("_gsi")) t = t.substring(0, t.length() - 4);
+                for (String p : list) {
                     if (sb.length() > 0) sb.append(',');
-                    sb.append(t);
+                    sb.append(p);
                 }
                 partitions = sb.toString();
-            } else {
-                File dataDir = new File(DSU_DATA_DIR);
-                File[] files = dataDir.listFiles();
-                if (files != null) {
-                    StringBuilder sb = new StringBuilder();
-                    for (File f : files) {
-                        String n = f.getName();
-                        if (n.endsWith("_gsi.img")) {
-                            if (sb.length() > 0) sb.append(',');
-                            sb.append(n.substring(0, n.length() - 8));
-                        }
-                    }
-                    partitions = sb.toString();
-                }
             }
         }
 
@@ -916,6 +899,31 @@ public final class DsuHelper {
             }
         }
         f.delete();
+    }
+
+    private static List<String> readActivePartitionsFromGsiTool() {
+        List<String> out = new ArrayList<>();
+        try {
+            Process p = new ProcessBuilder("gsi_tool", "status").redirectErrorStream(true).start();
+            try (java.io.BufferedReader br = new java.io.BufferedReader(
+                    new java.io.InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    line = line.trim();
+                    if (line.startsWith("installed:")) {
+                        String name = line.substring("installed:".length()).trim();
+                        if (name.endsWith("_gsi")) {
+                            name = name.substring(0, name.length() - 4);
+                        }
+                        if (!name.isEmpty() && !out.contains(name)) {
+                            out.add(name);
+                        }
+                    }
+                }
+            }
+            p.waitFor();
+        } catch (Throwable ignored) {}
+        return out;
     }
 
     private static int execShell(String cmd) {
