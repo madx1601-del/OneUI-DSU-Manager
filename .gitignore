@@ -1,0 +1,28 @@
+# Build outputs
+build/
+app/build/
+.gradle/
+*.apk
+*.apk.idsig
+*.idsig
+*.aab
+*.dex
+
+# Keep prebuilt root helper dex out of git? No — keep build clean by rebuilding via build.ps1 or committing libs
+# Actually exclude compiled artifacts; build.ps1 regenerates assets/dsu_helper.dex
+assets/dsu_helper.dex
+app/src/main/assets/dsu_helper.dex
+
+# Local config & signing secrets
+local.properties
+*.keystore
+*.jks
+
+# Cloned upstream UI library (see README.md)
+Oneuix/
+
+# OS / IDE files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

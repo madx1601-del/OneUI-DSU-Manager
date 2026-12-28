@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Samsung One UI Dark Palette -->
+    <color name="oneui_bg">#000000</color>
+    <color name="oneui_card">#1C1C1E</color>
+    <color name="oneui_card_stroke">#2C2C2E</color>
+    <color name="oneui_surface_alt">#252528</color>
+    <color name="oneui_text_primary">#FAFAFA</color>
+    <color name="oneui_text_secondary">#A1A1A6</color>
+    <color name="oneui_text_tertiary">#6E6E73</color>
+    <color name="oneui_accent">#3E9BFF</color>
+    <color name="oneui_accent_pressed">#1E80EB</color>
+    <color name="oneui_accent_soft">#122A44</color>
+    <color name="oneui_danger">#FF5E5E</color>
+    <color name="oneui_danger_soft">#3B1C1C</color>
+    <color name="oneui_success">#34C77B</color>
+    <color name="oneui_success_soft">#133122</color>
+    <color name="oneui_warning">#FFB020</color>
+    <color name="oneui_warning_soft">#382910</color>
+    <color name="oneui_divider">#2C2C2E</color>
+    <color name="oneui_ripple">#283E9BFF</color>
+    <color name="oneui_chip_bg">#2C2C2E</color>
+    <color name="oneui_switch_off">#48484A</color>
+    <color name="oneui_log_bg">#121214</color>
+</resources>

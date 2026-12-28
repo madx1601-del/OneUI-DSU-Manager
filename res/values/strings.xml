@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DSU Manager</string>
+    <string name="subtitle">Dynamic System Updates</string>
+    <string name="status_title">System Status</string>
+    <string name="install_title">Install DSU Image</string>
+    <string name="actions_title">Quick Actions</string>
+    <string name="progress_title">Installation Progress</string>
+    <string name="pick_file">Select .zip or .img</string>
+    <string name="enter_path">Enter path</string>
+    <string name="storage_label">Userdata Storage</string>
+    <string name="sticky_label">Sticky mode</string>
+    <string name="sticky_desc">Keep booting into DSU across reboots until discarded</string>
+    <string name="install_btn">Install DSU</string>
+    <string name="reboot_btn">Reboot to DSU</string>
+    <string name="discard_btn">Discard DSU</string>
+    <string name="enable_btn">Enable DSU</string>
+    <string name="disable_btn">Disable DSU</string>
+</resources>
