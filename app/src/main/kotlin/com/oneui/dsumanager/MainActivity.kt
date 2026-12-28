@@ -7,7 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,8 +30,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,6 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +63,7 @@ import io.github.oneuix.compose.component.OneuixLinearProgressIndicator
 import io.github.oneuix.compose.component.OneuixProgressSize
 import io.github.oneuix.compose.component.oneuixClickable
 import io.github.oneuix.compose.layout.OneuixScaffold
+import io.github.oneuix.compose.theme.OneuixMotion
 import io.github.oneuix.compose.theme.OneuixTheme
 import io.github.oneuix.preference.FooterPreference
 import io.github.oneuix.preference.PreferenceDivider
@@ -502,15 +512,9 @@ private fun DsuManagerScreen(
                             )
                         }
                         if (status.installed) {
-                            Button(
+                            OneuixDestructiveButton(
                                 onClick = { showDiscardDialog = true },
                                 enabled = !busy && !status.inUse,
-                                shape = RoundedCornerShape(OneuixTheme.dimensions.buttonCornerRadius),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = OneuixTheme.colors.error,
-                                    contentColor = OneuixTheme.colors.onError,
-                                ),
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                             ) {
                                 Text("Discard", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
@@ -734,6 +738,54 @@ private fun DsuManagerScreen(
                     DsuController.runHelper("reboot")
                 }
             },
+        )
+    }
+}
+
+/**
+ * Oneuix-styled destructive button matching OneuixButton geometry,
+ * press recoil (OneuixMotion), no Material ripple, and sesl_functional_red.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OneuixDestructiveButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = tween(
+            durationMillis = if (pressed) OneuixMotion.RecoilPressMillis else OneuixMotion.RecoilReleaseMillis,
+            easing = if (pressed) OneuixMotion.RecoilPress else OneuixMotion.Elastic50,
+        ),
+        label = "destructive-recoil",
+    )
+    CompositionLocalProvider(LocalRippleConfiguration provides null) {
+        Button(
+            onClick = onClick,
+            modifier = modifier
+                .heightIn(min = OneuixTheme.dimensions.buttonMinHeight)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(RoundedCornerShape(OneuixTheme.dimensions.buttonCornerRadius)),
+            enabled = enabled,
+            interactionSource = source,
+            shape = RoundedCornerShape(OneuixTheme.dimensions.buttonCornerRadius),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = OneuixTheme.extras.destructive,
+                contentColor = Color.White,
+            ),
+            contentPadding = PaddingValues(
+                horizontal = OneuixTheme.dimensions.roundButtonPaddingHorizontal,
+                vertical = 12.dp,
+            ),
+            content = content,
         )
     }
 }
